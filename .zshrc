@@ -23,10 +23,6 @@ export LANG=en_US.UTF-8
 
 # Claude-style file colours for ls and completion lists.
 export CLICOLOR=1
-export LSCOLORS="gxAxhxhxBxhxhxBxBxhxhx"
-export LS_COLORS="di=38;2;111;162;163:ln=38;2;95;89;83:or=38;2;95;89;83:mi=38;2;95;89;83:so=38;2;95;89;83:pi=38;2;95;89;83:ex=1;38;2;195;80;104:bd=38;2;95;89;83:cd=38;2;95;89;83:su=1;38;2;195;80;104:sg=1;38;2;195;80;104:tw=38;2;95;89;83:ow=38;2;95;89;83:st=38;2;95;89;83:fi=38;2;255;255;255"
-zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
-
 
 #################################################################################
 # Customize prompt
@@ -40,18 +36,80 @@ zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 # new -> '➜ (macOS) term_conf git:(main)' or '(Ubuntu) term_conf git:(main)'
 #################################################################################
 # >>>>
-claude_accent=$'%{\e[38;2;255;155;114m%}'
-claude_text=$'%{\e[38;2;216;208;200m%}'
-claude_muted=$'%{\e[38;2;138;129;120m%}'
-claude_yellow=$'%{\e[38;2;240;198;116m%}'
-claude_reset=$'%{\e[0m%}'
+detect_term_conf_theme() {
+    case "$TERM_CONF_THEME" in
+        light|dark)
+            print -r -- "$TERM_CONF_THEME"
+            return
+            ;;
+    esac
+    if [ -n "$TMUX" ]; then
+        local tmux_theme
+        tmux_theme=$(tmux show-option -gqv @term_conf_theme 2>/dev/null)
+        case "$tmux_theme" in
+            light|dark)
+                print -r -- "$tmux_theme"
+                return
+                ;;
+        esac
+    fi
+    if [ -n "$COLORFGBG" ]; then
+        local bg="${COLORFGBG##*;}"
+        if [[ "$bg" == <-> ]]; then
+            if (( bg >= 8 )); then
+                print -r -- light
+            else
+                print -r -- dark
+            fi
+            return
+        fi
+    fi
+    if [[ "$(uname -s)" == Darwin ]]; then
+        if defaults read -g AppleInterfaceStyle >/dev/null 2>&1; then
+            print -r -- dark
+        else
+            print -r -- light
+        fi
+        return
+    fi
+    print -r -- dark
+}
 
-PROMPT="%(?:${claude_accent}%1{➜%} :${claude_yellow}%1{➜%} ) ${claude_text}%c${claude_reset}"
-PROMPT+=' $(git_prompt_info)'
-ZSH_THEME_GIT_PROMPT_PREFIX="${claude_muted}git:(${claude_accent}"
-ZSH_THEME_GIT_PROMPT_SUFFIX="${claude_reset} "
-ZSH_THEME_GIT_PROMPT_DIRTY="${claude_muted}) ${claude_yellow}%1{✗%}"
-ZSH_THEME_GIT_PROMPT_CLEAN="${claude_muted})"
+apply_term_conf_theme() {
+    local theme
+    theme=$(detect_term_conf_theme)
+    [[ "$theme" == "$_term_conf_applied_theme" ]] && return
+    _term_conf_applied_theme="$theme"
+
+    if [[ "$theme" == light ]]; then
+        export LSCOLORS="gxAxAxAxBxAxAxBxBxAxAx"
+        export LS_COLORS="di=38;2;47;111;113:ln=38;2;115;107;99:or=38;2;115;107;99:mi=38;2;115;107;99:so=38;2;115;107;99:pi=38;2;115;107;99:ex=1;38;2;176;48;76:bd=38;2;115;107;99:cd=38;2;115;107;99:su=1;38;2;176;48;76:sg=1;38;2;176;48;76:tw=38;2;115;107;99:ow=38;2;115;107;99:st=38;2;115;107;99:fi=0"
+        claude_accent=$'%{\e[38;2;190;82;40m%}'
+        claude_text=$'%{\e[38;2;58;53;48m%}'
+        claude_muted=$'%{\e[38;2;115;107;99m%}'
+        claude_yellow=$'%{\e[38;2;166;110;12m%}'
+    else
+        export LSCOLORS="gxAxhxhxBxhxhxBxBxhxhx"
+        export LS_COLORS="di=38;2;111;162;163:ln=38;2;95;89;83:or=38;2;95;89;83:mi=38;2;95;89;83:so=38;2;95;89;83:pi=38;2;95;89;83:ex=1;38;2;195;80;104:bd=38;2;95;89;83:cd=38;2;95;89;83:su=1;38;2;195;80;104:sg=1;38;2;195;80;104:tw=38;2;95;89;83:ow=38;2;95;89;83:st=38;2;95;89;83:fi=38;2;255;255;255"
+        claude_accent=$'%{\e[38;2;255;155;114m%}'
+        claude_text=$'%{\e[38;2;216;208;200m%}'
+        claude_muted=$'%{\e[38;2;138;129;120m%}'
+        claude_yellow=$'%{\e[38;2;240;198;116m%}'
+    fi
+    claude_reset=$'%{\e[0m%}'
+    zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
+    PROMPT="%(?:${claude_accent}%1{➜%} :${claude_yellow}%1{➜%} ) ${claude_text}%c${claude_reset}"
+    PROMPT+=' $(git_prompt_info)'
+    ZSH_THEME_GIT_PROMPT_PREFIX="${claude_muted}git:(${claude_accent}"
+    ZSH_THEME_GIT_PROMPT_SUFFIX="${claude_reset} "
+    ZSH_THEME_GIT_PROMPT_DIRTY="${claude_muted}) ${claude_yellow}%1{✗%}"
+    ZSH_THEME_GIT_PROMPT_CLEAN="${claude_muted})"
+}
+
+autoload -Uz add-zsh-hook
+apply_term_conf_theme
+add-zsh-hook precmd apply_term_conf_theme
 # <<<<
 
 # Set aliases

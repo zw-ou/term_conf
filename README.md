@@ -32,7 +32,7 @@
 
 ## ✨ Features
 
-- 🎨 **Matching Zsh and tmux colors** — warm orange accents, muted labels, and terminal-default backgrounds.
+- 🎨 **Matching Zsh and tmux colors** — warm orange accents, muted labels, and terminal-default backgrounds with automatic light/dark adaptation on tmux 3.6+ and Zsh.
 - 📁 **Directory-based window names** — labels follow the active pane's directory basename; home appears as `~`, and non-shell programs append `@command` (e.g. `term_conf@nvim`). The current window has a rounded tab.
 - 📡 **Optional network monitoring** — enable download and upload rates in the status bar; click to see the interface, IP addresses, and traffic totals. [Disabled by default](#network-monitoring).
 - 📅 **Calendar and world clocks** — click the date or time to open a card, then click outside to close it.
@@ -176,7 +176,7 @@ setup.bat /path/to/home
 | [`.tmux.conf`](.tmux.conf) | The bundled Oh my tmux! base configuration. |
 | `~/.workrc/rc.local` | Personal exports and aliases, loaded at the end of `.zshrc`. |
 
-Keep tmux customizations in `.tmux.conf.local`. Colors use the existing `tmux_conf_theme_colour_*` settings; the main accent is `#ff9b72`.
+Keep tmux customizations in `.tmux.conf.local`. Colors use the existing `tmux_conf_theme_colour_*` settings; on tmux 3.6+, the palette automatically switches between warm dark (`#ff9b72` accent) and light (`#be5228` accent) based on the terminal's reported theme (older tmux versions and non-reporting terminals fall back to dark). Zsh follows `@term_conf_theme`, `COLORFGBG`, or macOS appearance; set `TERM_CONF_THEME=light` or `dark` in `~/.workrc/rc.local` to override it.
 
 Automatic window names follow the active pane's directory, so `~/.config/term_conf` appears as `term_conf` and your home directory as `~`. When the foreground process is not a shell, its name is appended, such as `term_conf@nvim`. For programs that run through node (Codex) or as version-named binaries (Claude Code), a Zsh hook records the typed command so the window shows `term_conf@codex` or `term_conf@claude`. Manually renamed windows retain their names.
 

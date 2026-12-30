@@ -105,11 +105,11 @@ Mouse support is enabled by default. With tmux 3.4+, click a status label to ope
 | --- | --- |
 | 📡 Download / upload | Default network interface, IPv4/IPv6 addresses, current rates, and received/sent totals. |
 | 📅 Date | Current month, Monday-first weeks, and today's date highlighted in orange. |
-| 🌍 Time | Local time, UTC, Beijing, Tokyo, London, New York, and Los Angeles, with dates and UTC offsets. |
+| 🌍 Time | China/Shanghai, Japan/Tokyo, Italy/Rome, Australia/Sydney, and US/Los Angeles, with dates and UTC offsets. |
 
 Click outside a card or its heading, or press `Esc` or `q`, to close it.
 
-The status bar refreshes every two seconds. When enabled, network rates appear at **80 columns or wider**, and the date at **120 columns or wider**; the clock remains visible. Calendar and world-clock cards refresh in the background when the minute changes, with updates appearing after the next status refresh. World clocks account for daylight saving time and use shorter dates below 44 columns.
+The status bar refreshes every two seconds. When enabled, network rates appear at **80 columns or wider**, and the date at **120 columns or wider**; the clock remains visible. Calendar and world-clock cards refresh in the background when the minute changes, with updates appearing after the next status refresh. World clocks account for daylight saving time and use shorter dates below 49 columns.
 
 Network details read fresh counters when opened and use the status bar's recent sample to calculate rates. The card is a snapshot. Rates may be unavailable briefly after an interface change or counter reset; cumulative totals come from system counters and can reset with the interface or system.
 

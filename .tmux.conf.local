@@ -527,13 +527,13 @@ bind-key -n MouseDown1Status if-shell -F '#{==:#{mouse_status_range},calendar}' 
 } {
   if-shell -F '#{==:#{mouse_status_range},timezones}' {
     if-shell -F '#{&&:#{@term_conf_timezones_menu},#{@term_conf_timezones_compact_menu}}' {
-      if-shell -F '#{e|<:#{client_width},44}' {
+      if-shell -F '#{e|<:#{client_width},49}' {
         run-shell -C '#{@term_conf_timezones_compact_menu}'
       } {
         run-shell -C '#{@term_conf_timezones_menu}'
       }
     } {
-      if-shell -F '#{e|<:#{client_width},44}' {
+      if-shell -F '#{e|<:#{client_width},49}' {
         run-shell "cut -c3- '$TMUX_CONF_LOCAL' | TMUX_TIME_COMPACT=1 sh -s _status_menu _timezones '#{socket_path}.status-menu.#{client_pid}'"
       } {
         run-shell "cut -c3- '$TMUX_CONF_LOCAL' | TMUX_TIME_COMPACT=0 sh -s _status_menu _timezones '#{socket_path}.status-menu.#{client_pid}'"
@@ -1130,11 +1130,6 @@ tmux_conf_uninstall_plugins_on_reload=true
 # _timezones() {
 #   timestamp=$(perl -e 'print time')
 #   {
-#     perl -MPOSIX=strftime -e '
-#       my $now = shift;
-#       print join("\t", "Local", strftime("%H:%M", localtime $now),
-#         strftime("%Y-%m-%d", localtime $now), strftime("%z", localtime $now)), "\n";
-#     ' "$timestamp"
 #     case "$(uname -s)" in
 #       CYGWIN*|MSYS*|MINGW*)
 #         TMUX_TIME_SNAPSHOT="$timestamp" powershell.exe -NoLogo -NoProfile -NonInteractive -Command '
@@ -1143,9 +1138,9 @@ tmux_conf_uninstall_plugins_on_reload=true
 #             $now = [DateTimeOffset]::FromUnixTimeSeconds([long]$env:TMUX_TIME_SNAPSHOT)
 #             $culture = [Globalization.CultureInfo]::InvariantCulture
 #             $zones = [ordered]@{
-#               "UTC" = "UTC"; "Beijing" = "China Standard Time"; "Tokyo" = "Tokyo Standard Time"
-#               "London" = "GMT Standard Time"; "New York" = "Eastern Standard Time"
-#               "Los Angeles" = "Pacific Standard Time"
+#               "China/Shanghai" = "China Standard Time"; "Japan/Tokyo" = "Tokyo Standard Time"
+#               "Italy/Rome" = "W. Europe Standard Time"; "Australia/Sydney" = "AUS Eastern Standard Time"
+#               "US/Los Angeles" = "Pacific Standard Time"
 #             }
 #             foreach ($zone in $zones.GetEnumerator()) {
 #               $local = [TimeZoneInfo]::ConvertTime($now, [TimeZoneInfo]::FindSystemTimeZoneById($zone.Value))
@@ -1158,15 +1153,16 @@ tmux_conf_uninstall_plugins_on_reload=true
 #       *)
 #         perl -MPOSIX=strftime,tzset -e '
 #           my $now = shift;
-#           my @zones = (["UTC", "UTC0"], ["Beijing", "Asia/Shanghai"], ["Tokyo", "Asia/Tokyo"],
-#             ["London", "Europe/London"], ["New York", "America/New_York"], ["Los Angeles", "America/Los_Angeles"]);
+#           my @zones = (["China/Shanghai", "Asia/Shanghai"], ["Japan/Tokyo", "Asia/Tokyo"],
+#             ["Italy/Rome", "Europe/Rome"], ["Australia/Sydney", "Australia/Sydney"],
+#             ["US/Los Angeles", "America/Los_Angeles"]);
 #           for my $zone (@zones) {
 #             my ($label, $name) = @$zone;
-#             if ($name ne "UTC0" && !-f "/usr/share/zoneinfo/$name") {
+#             if (!-f "/usr/share/zoneinfo/$name") {
 #               print "$label\t--:--\tn/a\t--:--\n";
 #               next;
 #             }
-#             $ENV{TZ} = $name eq "UTC0" ? $name : ":/usr/share/zoneinfo/$name";
+#             $ENV{TZ} = ":/usr/share/zoneinfo/$name";
 #             tzset();
 #             print join("\t", $label, strftime("%H:%M", localtime $now),
 #               strftime("%Y-%m-%d", localtime $now), strftime("%z", localtime $now)), "\n";
@@ -1180,14 +1176,13 @@ tmux_conf_uninstall_plugins_on_reload=true
 #     my $accent = $light ? "190;82;40" : "255;155;114";
 #     my $muted = $light ? "115;107;99" : "138;129;120";
 #     print "\e[?25l\n  \e[1;38;2;${accent}mTime zones\e[0m\n\n";
-#     printf "\e[38;2;${muted}m  %-12s %-5s  %-*s  %s\e[0m\n", "Zone", "Time", $date_width, "Date", "UTC";
+#     printf "\e[38;2;${muted}m  %-17s %-5s  %-*s  %s\e[0m\n", "Zone", "Time", $date_width, "Date", "UTC";
 #     while (<STDIN>) {
 #       chomp;
 #       my ($label, $clock, $date, $offset) = split /\t/;
 #       $offset =~ s/^([+-]\d{2})(\d{2})$/$1:$2/;
 #       $date = substr($date, 5) if $date_width == 5 && $date =~ /^\d{4}-/;
-#       my $label_accent = $label eq "Local" ? "\e[1;38;2;${accent}m" : "";
-#       printf "  %s%-12s %s\e[0m  \e[38;2;${muted}m%-*s  %s\e[0m\n", $label_accent, $label, $clock, $date_width, $date, $offset;
+#       printf "  %-17s %s  \e[38;2;${muted}m%-*s  %s\e[0m\n", $label, $clock, $date_width, $date, $offset;
 #     }
 #   '
 # }

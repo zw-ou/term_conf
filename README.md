@@ -37,7 +37,7 @@
 - 📡 **Optional network monitoring** — enable download and upload rates in the status bar; click to see the interface, IP addresses, and traffic totals. [Disabled by default](#network-monitoring).
 - 📅 **Calendar and world clocks** — click the date or time to open a card, then click outside to close it.
 - 🪟 **Floating terminal** — toggle a reusable terminal with `Ctrl+backtick`.
-- 🌌 **Night sky screensaver** — twinkling stars, occasional shooting stars, and a sleepy cat; press any key to return.
+- 🌌 **Adaptive screensaver** — twinkling night sky in dark mode and sunlit drifting clouds in light mode (tmux 3.6+); press any key to return.
 - ⚡ **Shell conveniences** — Git status in the prompt, syntax highlighting, extra completions, and a separate file for personal settings.
 
 <a name="quick-start"></a>
@@ -126,11 +126,11 @@ The prefix is **`Ctrl+b`**: press it, release it, then press the next key.
 | `Prefix` then `m` | Toggle mouse support. |
 | `Prefix` then `r` | Reload tmux configuration. |
 | `Prefix` then `t` | Show the built-in clock; any key closes it. |
-| `Prefix` then `T` (`Shift+t`) | Open the night sky screensaver; any key closes it. |
+| `Prefix` then `T` (`Shift+t`) | Open the fullscreen screensaver (night sky in dark mode, daytime sky in light mode); any key closes it. |
 | `Prefix` then `d` | Detach while keeping the session running. |
 | `Ctrl+backtick` | Open or close the floating terminal without a prefix. It reuses the `scratch` session, hides its status line, and shows the current window and window count, such as `scratch (2/3)`, in the centered border title on tmux 3.3+; tmux 3.6+ updates it as windows change. While the `scratch` session exists, the right side of the status line shows a `scratch N` pill with its window count. The pill turns highlighted, blinks, and shows `!` while a scratch window has an unseen bell; commands in `scratch` that run at least `TMUX_SCRATCH_BELL_SECONDS` seconds (default `10`) ring the bell when they finish. Blinking requires terminal support, such as iTerm2's Blinking text option. |
 
-The night sky screensaver opens in a terminal-wide popup on tmux 3.2+ while your panes keep running. It uses the existing Perl dependency, adapts to terminal resizing, and consumes the key used to dismiss it. It opens only from its shortcut; there is no automatic idle timer.
+The fullscreen screensaver opens in a terminal-wide popup on tmux 3.2+ while your panes keep running. On tmux 3.6+, it automatically follows the terminal's light/dark theme—showing drifting clouds, gliding birds, a warm sun, and an awake cat in light mode, and the starry night sky in dark mode (and on tmux 3.2–3.5). It uses the existing Perl dependency, adapts to terminal resizing, and consumes the key used to dismiss it. It opens only from its shortcut; there is no automatic idle timer.
 
 Reattach to the example session:
 

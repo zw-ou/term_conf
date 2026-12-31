@@ -37,7 +37,6 @@
 - 📡 **Optional network monitoring** — enable download and upload rates in the status bar; click to see the interface, IP addresses, and traffic totals. [Disabled by default](#network-monitoring).
 - 📅 **Calendar and world clocks** — click the date or time to open a card, then click outside to close it.
 - 🪟 **Floating terminal** — toggle a reusable terminal with `Ctrl+backtick`.
-- 🐠 **Terminal aquarium** — fish turn and follow each other, bubbles rise, and foreground plants sway; press any key to return.
 - 🌌 **Night sky screensaver** — twinkling stars, occasional shooting stars, and a sleepy cat; press any key to return.
 - ⚡ **Shell conveniences** — Git status in the prompt, syntax highlighting, extra completions, and a separate file for personal settings.
 
@@ -126,12 +125,12 @@ The prefix is **`Ctrl+b`**: press it, release it, then press the next key.
 | `Prefix` then `h` / `j` / `k` / `l` | Move between panes. |
 | `Prefix` then `m` | Toggle mouse support. |
 | `Prefix` then `r` | Reload tmux configuration. |
-| `Prefix` then `t` | Show the aquarium in the current pane; any key closes it. |
+| `Prefix` then `t` | Show the built-in clock; any key closes it. |
 | `Prefix` then `T` (`Shift+t`) | Open the night sky screensaver; any key closes it. |
 | `Prefix` then `d` | Detach while keeping the session running. |
 | `Ctrl+backtick` | Open or close the floating terminal without a prefix. It reuses the `scratch` session, hides its status line, and shows the current window and window count, such as `scratch (2/3)`, in the centered border title on tmux 3.3+; tmux 3.6+ updates it as windows change. While the `scratch` session exists, the right side of the status line shows a `scratch N` pill with its window count. The pill turns highlighted, blinks, and shows `!` while a scratch window has an unseen bell; commands in `scratch` that run at least `TMUX_SCRATCH_BELL_SECONDS` seconds (default `10`) ring the bell when they finish. Blinking requires terminal support, such as iTerm2's Blinking text option. |
 
-The aquarium requires tmux 3.3+ and replaces the current pane's display while its original program keeps running. Other panes remain visible and continue refreshing. On exit, the original pane, program, and layout return. The night sky opens in a terminal-wide popup on tmux 3.2+. Both animations use the existing Perl dependency, adapt to terminal resizing, and consume the key used to dismiss them. They open only from their shortcuts; there is no automatic idle timer. The aquarium replaces the built-in clock shortcut.
+The night sky screensaver opens in a terminal-wide popup on tmux 3.2+ while your panes keep running. It uses the existing Perl dependency, adapts to terminal resizing, and consumes the key used to dismiss it. It opens only from its shortcut; there is no automatic idle timer.
 
 Reattach to the example session:
 

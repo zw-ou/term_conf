@@ -693,10 +693,21 @@ tmux_conf_uninstall_plugins_on_reload=true
 #
 # # /!\ do not "uncomment" the functions: the leading "# " characters are needed
 #
+# _tmux() {
+#   if [ -n "${TMUX_SOCKET:-}" ]; then
+#     set -- -S "$TMUX_SOCKET" "$@"
+#   fi
+#   if [ -n "${TMUX_PROGRAM:-}" ] && [ -x "$TMUX_PROGRAM" ]; then
+#     "$TMUX_PROGRAM" "$@"
+#   else
+#     tmux "$@"
+#   fi
+# }
+#
 # _screensaver() {
 #   saver_theme="$1"
 #   if [ -z "$saver_theme" ]; then
-#     saver_theme=$("${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} display-message -p '#{?#{!=:#{client_theme},},#{client_theme},#{@term_conf_theme}}' 2>/dev/null)
+#     saver_theme=$(_tmux display-message -p '#{?#{!=:#{client_theme},},#{client_theme},#{@term_conf_theme}}' 2>/dev/null)
 #   fi
 #   # The helper script arrives on stdin; read keys from the popup PTY instead.
 #   perl -MIO::Select -MTime::HiRes=time -e '
@@ -944,9 +955,9 @@ tmux_conf_uninstall_plugins_on_reload=true
 #
 # _bind_status_clicks() {
 #   # Rapid presses have distinct keys before tmux resolves a double click.
-#   "${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} list-keys -T root MouseDown1Status |
+#   _tmux list-keys -T root MouseDown1Status |
 #     sed -e h -e 's/ MouseDown1Status / SecondClick1Status /' -e p -e g -e 's/ MouseDown1Status / TripleClick1Status /' |
-#     "${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} source-file -
+#     _tmux source-file -
 # }
 #
 # # An empty status variable refreshes session-local clock menus asynchronously.
@@ -957,36 +968,36 @@ tmux_conf_uninstall_plugins_on_reload=true
 #
 # _clock_menus() {
 #   clock_session="$1"
-#   clock_tz=$("${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} show-environment -t "$clock_session" TZ 2>/dev/null)
+#   clock_tz=$(_tmux show-environment -t "$clock_session" TZ 2>/dev/null)
 #   case "$clock_tz" in
 #     TZ=*) TZ=${clock_tz#TZ=}; export TZ ;;
 #     -TZ) unset TZ ;;
 #   esac
 #   minute=$(date +%Y%m%d%H%M%z)
-#   if [ "$2" != force ] && [ "$("${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} show-option -qv -t "$clock_session" @term_conf_clock_minute)" = "$minute" ]; then
+#   if [ "$2" != force ] && [ "$(_tmux show-option -qv -t "$clock_session" @term_conf_clock_minute)" = "$minute" ]; then
 #     return
 #   fi
 #   menu=$(_status_menu _calendar) || return 1
-#   "${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} set-option -q -t "$clock_session" @term_conf_calendar_menu "$menu" || return 1
+#   _tmux set-option -q -t "$clock_session" @term_conf_calendar_menu "$menu" || return 1
 #   menu=$(TMUX_TIME_COMPACT=0 _status_menu _timezones) || return 1
-#   "${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} set-option -q -t "$clock_session" @term_conf_timezones_menu "$menu" || return 1
+#   _tmux set-option -q -t "$clock_session" @term_conf_timezones_menu "$menu" || return 1
 #   menu=$(TMUX_TIME_COMPACT=1 _status_menu _timezones) || return 1
-#   "${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} set-option -q -t "$clock_session" @term_conf_timezones_compact_menu "$menu" || return 1
-#   "${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} set-option -q -t "$clock_session" @term_conf_clock_minute "$minute"
+#   _tmux set-option -q -t "$clock_session" @term_conf_timezones_compact_menu "$menu" || return 1
+#   _tmux set-option -q -t "$clock_session" @term_conf_clock_minute "$minute"
 # }
 #
 # _reload_theme() {
-#   "${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} source-file "${TMUX_CONF:-$HOME/.tmux.conf}"
+#   _tmux source-file "${TMUX_CONF:-$HOME/.tmux.conf}"
 # }
 #
 # _refresh_clock_menus() {
-#   "${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} list-sessions -F "#{session_id}" | while IFS= read -r session; do
-#     "${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} run-shell -b -t "$session" "cut -c3- \"\$TMUX_CONF_LOCAL\" | sh -s _clock_menus '$session' force" || exit 1
+#   _tmux list-sessions -F "#{session_id}" | while IFS= read -r session; do
+#     _tmux run-shell -b -t "$session" "cut -c3- \"\$TMUX_CONF_LOCAL\" | sh -s _clock_menus '$session' force" || exit 1
 #   done
 # }
 #
 # _status_menu() {
-#   theme=$("${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} show-option -gqv @term_conf_theme 2>/dev/null)
+#   theme=$(_tmux show-option -gqv @term_conf_theme 2>/dev/null)
 #   TMUX_THEME="$theme" "$1" | TMUX_THEME="$theme" perl -MEncode=encode -MFcntl=O_WRONLY,O_CREAT,O_TRUNC -0777 -e '
 #     use utf8;
 #     binmode STDIN, ":utf8";
@@ -1197,7 +1208,7 @@ tmux_conf_uninstall_plugins_on_reload=true
 #   max_elapsed=0
 #   if [ "$2" = recent ]; then
 #     # Reuse the status bar baseline so a click only needs one fresh snapshot.
-#     first=$("${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} show-option -gqv @term_conf_network_baseline) || return 1
+#     first=$(_tmux show-option -gqv @term_conf_network_baseline) || return 1
 #     [ -n "$first" ] || return 1
 #     max_elapsed=10
 #   else
@@ -1228,7 +1239,7 @@ tmux_conf_uninstall_plugins_on_reload=true
 #       bytes($second[1], ""), bytes($second[2], ""), $second[3]), "\n";
 #   ' "$max_elapsed") || return 1
 #   if [ "$2" != recent ]; then
-#     "${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} set-option -gq @term_conf_network_baseline "$first" || return 1
+#     _tmux set-option -gq @term_conf_network_baseline "$first" || return 1
 #   fi
 #   printf '%s\n' "$sample"
 # }
@@ -1236,7 +1247,7 @@ tmux_conf_uninstall_plugins_on_reload=true
 # # usage: #{network_speed} (download/upload on the default network interface)
 # network_speed() {
 #   sample=$(_network_sample "$(uname -s)") || {
-#     "${TMUX_PROGRAM:-tmux}" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} set-option -guq @term_conf_network_baseline
+#     _tmux set-option -guq @term_conf_network_baseline
 #     printf '\n'
 #     return
 #   }
